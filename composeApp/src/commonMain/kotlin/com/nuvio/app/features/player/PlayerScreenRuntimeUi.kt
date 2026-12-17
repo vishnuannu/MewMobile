@@ -603,7 +603,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             metrics = metrics,
             resizeMode = resizeMode,
             isLocked = playerControlsLocked,
-            useLegacyLayout = playerSettingsUiState.useLegacyPlayerLayout,
+            useLegacyLayout = true, // Mew CinemaOS-style player layout is the default
             showRemainingTime = showRemainingTime,
             onRuntimeClick = { showRemainingTime = !showRemainingTime },
             releaseInfo = metaUiState.meta?.takeIf { it.id == parentMetaId }?.releaseInfo,
@@ -624,8 +624,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
                 { randomNextEpisodeMode = !randomNextEpisodeMode }
             } else null,
             showDeviceStatusOverlay = showQuietDeviceStatusOverlay,
-            showClockEndTime = playerSettingsUiState.playerClockEndTimeEnabled &&
-                !isLiveTvPlayback,
+            showClockEndTime = !isLiveTvPlayback, // Always show the CinemaOS-style clock and finish time
             onSubtitleSyncClick = if (
                 !isLiveTvPlayback &&
                 playerSettingsUiState.subtitleSyncMenuEnabled
