@@ -8,4 +8,7 @@ actual object SubtitleCacheProvider {
     actual suspend fun cacheForExternalPlayer(subtitles: List<SubtitleInput>): List<SubtitleInput>? {
         return SubtitleFileCache.cacheSubtitles(subtitles)
     }
+
+    actual suspend fun cacheTranslatedSubtitle(contents: String): String? =
+        SubtitleFileCache.cacheTranslatedSubtitle(contents)
 }
