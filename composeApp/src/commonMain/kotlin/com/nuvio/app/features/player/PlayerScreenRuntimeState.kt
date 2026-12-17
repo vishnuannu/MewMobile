@@ -334,6 +334,8 @@ internal class PlayerScreenRuntime(
     var selectedAudioIndex by mutableStateOf(-1)
     var selectedSubtitleIndex by mutableStateOf(-1)
     var selectedAddonSubtitleId by mutableStateOf<String?>(null)
+    var isHindiSubtitleTranslationLoading by mutableStateOf(false)
+    var hindiSubtitleTranslationError by mutableStateOf<String?>(null)
     var useCustomSubtitles by mutableStateOf(false)
     var autoAddonFallbackPending by mutableStateOf(false)
     var preferredAudioSelectionApplied by mutableStateOf(false)
