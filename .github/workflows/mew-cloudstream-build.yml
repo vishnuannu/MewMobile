@@ -27,6 +27,7 @@ jobs:
 # CinemaOS V3 language flags, stream metadata, and end-time overlay validation.
 # Player integration validation build.
 # Playback speed picker options: 0.50x, 0.75x, 0.85x, 1.0x through 2.0x.
+# Provider catalog pack: configured international/Asian catalogs plus Cinemeta metadata fallback.
 # Retry after CinemaOS Kotlin compiler fixes.
     runs-on: ubuntu-latest
     timeout-minutes: 30
