@@ -98,6 +98,9 @@ internal fun SubtitleModal(
             onBuiltInTrackSelected = onBuiltInTrackSelected,
             onAddonSubtitleSelected = onAddonSubtitleSelected,
             onFetchAddonSubtitles = onFetchAddonSubtitles,
+            isTranslatingToHindi = isTranslatingToHindi,
+            translationError = translationError,
+            onTranslateToHindi = onTranslateToHindi,
             onStyleChanged = onStyleChanged,
             onSubtitleDelayChanged = onSubtitleDelayCha
             isTranslatingToHindi = isTranslatingToHindi,
