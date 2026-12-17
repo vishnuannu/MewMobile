@@ -541,7 +541,7 @@ internal fun CinemaosPlayerControls(
         }
 
         if (speedPickerVisible) {
-            val playbackSpeeds = listOf(0.50f, 0.75f, 0.85f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f)
+            val playbackSpeeds = listOf(0.50f to "0.50x", 0.75f to "0.75x", 0.85f to "0.85x", 1.0f to "1.0x", 1.25f to "1.25x", 1.5f to "1.5x", 1.75f to "1.75x", 2.0f to "2.0x")
             AlertDialog(
                 onDismissRequest = onSpeedPickerDismiss,
                 title = { Text("Playback speed", color = Color.White) },
@@ -553,14 +553,14 @@ internal fun CinemaosPlayerControls(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                speedRow.forEach { speed ->
+                                speedRow.forEach { (speed, speedLabel) ->
                                     val selected = kotlin.math.abs(playbackSnapshot.playbackSpeed - speed) < 0.01f
                                     TextButton(
                                         onClick = { onSpeedSelected(speed) },
                                         modifier = Modifier.weight(1f),
                                     ) {
                                         Text(
-                                            text = (if (selected) "✓ " else "") + String.format(java.util.Locale.US, "%.2fx", speed),
+                                            text = (if (selected) "✓ " else "") + speedLabel,
                                             color = if (selected) Color(0xFFB388FF) else Color.White,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                         )
