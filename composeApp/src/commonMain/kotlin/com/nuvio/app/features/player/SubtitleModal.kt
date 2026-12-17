@@ -102,10 +102,7 @@ internal fun SubtitleModal(
             translationError = translationError,
             onTranslateToHindi = onTranslateToHindi,
             onStyleChanged = onStyleChanged,
-            onSubtitleDelayChanged = onSubtitleDelayCha
-            isTranslatingToHindi = isTranslatingToHindi,
-            translationError = translationError,
-            onTranslateToHindi = onTranslateToHindi,nged,
+            onSubtitleDelayChanged = onSubtitleDelayChanged,
             onSubtitleDelayReset = onSubtitleDelayReset,
             onAutoSyncCapture = onAutoSyncCapture,
             onSyncByEarClick = onSyncByEarClick,
