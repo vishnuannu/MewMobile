@@ -478,12 +478,14 @@ internal fun CinemaosPlayerControls(
                                     icon = Icons.Rounded.AspectRatio,
                                     tint = foreground,
                                 )
-                                PlayerAction(
-                                    description = stringResource(Res.string.compose_settings_page_playback),
-                                    onClick = { onInteraction(); onVideoSettingsClick?.invoke() },
-                                    icon = Icons.Rounded.Settings,
-                                    tint = foreground,
-                                )
+                                if (onVideoSettingsClick != null) {
+                                    PlayerAction(
+                                        description = stringResource(Res.string.compose_settings_page_playback),
+                                        onClick = { onInteraction(); onVideoSettingsClick() },
+                                        icon = Icons.Rounded.Settings,
+                                        tint = foreground,
+                                    )
+                                }
                             }
                         }
                     }
