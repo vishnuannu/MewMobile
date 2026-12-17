@@ -124,7 +124,45 @@ internal fun AddonsSettingsPageContent(
         SectionHeader("Streaming Provider Catalogs")
         RecommendedCatalogsCard(
             onInstallCatalogs = {
-                installRecommendedAddon(NETFLIX_CATALOG_PACK_MANIFEST)
+                installModalState = AddonInstallModalState.Checking
+                coroutineScope.launch {
+                    val catalogAlreadyInstalled = uiState.addons.any {
+                        it.enabled && it.manifestUrl == NETFLIX_CATALOG_PACK_MANIFEST
+                    }
+                    val catalogResult = if (catalogAlreadyInstalled) null
+                    else AddonRepository.addAddon(NETFLIX_CATALOG_PACK_MANIFEST)
+
+                    val metadataAlreadyAvailable = uiState.addons.any { addon ->
+                        addon.enabled &&
+                            addon.manifest?.supportsResource("meta", "movie", "tt0111161") == true &&
+                            addon.manifest.supportsResource("meta", "series", "tt1474684")
+                    }
+                    val metadataResult = if (metadataAlreadyAvailable) null
+                    else AddonRepository.addAddon(CINEMETA_MANIFEST)
+
+                    val catalogError = (catalogResult as? AddAddonResult.Error)?.message
+                    val metadataError = (metadataResult as? AddAddonResult.Error)?.message
+                    val trackingManifest = listOfNotNull(catalogResult, metadataResult)
+                        .filterIsInstance<AddAddonResult.TrackingConsentRequired>()
+                        .firstOrNull()?.manifest
+
+                    when {
+                        trackingManifest != null -> {
+                            AddonRepository.requestTrackingConsent(trackingManifest)
+                            installModalState = null
+                        }
+                        catalogError != null || metadataError != null -> {
+                            installModalState = AddonInstallModalState.Error(
+                                listOfNotNull(catalogError, metadataError).joinToString("\\n")
+                            )
+                        }
+                        else -> {
+                            installModalState = AddonInstallModalState.Success(
+                                "Provider Catalogs + Cinemeta Metadata"
+                            )
+                        }
+                    }
+                }
             },
             onInstallMetadata = {
                 installRecommendedAddon(CINEMETA_MANIFEST)
