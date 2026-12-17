@@ -1233,6 +1233,9 @@ private fun PlayerScreenRuntime.RenderPlayerModals() {
             if (hasBurnedInServerSubtitle) clearServerSubtitleTrack()
         },
         onFetchAddonSubtitles = { fetchAddonSubtitlesForActiveItem() },
+        isTranslatingToHindi = isHindiSubtitleTranslationLoading,
+        translationError = hindiSubtitleTranslationError,
+        onTranslateToHindi = { translateSelectedSubtitleToHindi() },
         onSubtitleStyleChanged = PlayerSettingsRepository::updateSubtitleStyle,
         onSubtitleDelayChanged = { delayMs -> setSubtitleDelay(delayMs) },
         onSubtitleDelayReset = { setSubtitleDelay(0) },
