@@ -38,21 +38,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Restore stable Mew debug keystore
+      - name: Generate CI-only debug keystore
         if: (github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
-        env:
-          MEW_DEBUG_KEYSTORE_BASE64: ${{ secrets.MEW_DEBUG_KEYSTORE_BASE64 }}
-          MEW_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.MEW_DEBUG_KEYSTORE_PASSWORD }}
-          MEW_DEBUG_KEY_ALIAS: ${{ secrets.MEW_DEBUG_KEY_ALIAS }}
-          MEW_DEBUG_KEY_PASSWORD: ${{ secrets.MEW_DEBUG_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$MEW_DEBUG_KEYSTORE_BASE64"
-          test -n "$MEW_DEBUG_KEYSTORE_PASSWORD"
-          test -n "$MEW_DEBUG_KEY_ALIAS"
-          test -n "$MEW_DEBUG_KEY_PASSWORD"
           mkdir -p "$RUNNER_TEMP/mew-debug"
-          printf '%s' "$MEW_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/mew-debug/mew-debug.keystore"
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/mew-debug/mew-debug.keystore" \
+            -storepass android \
+            -alias mewdebug \
+            -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Mew CI Debug,O=Mew,C=IN"
           chmod 600 "$RUNNER_TEMP/mew-debug/mew-debug.keystore"
 
       - name: Prepare Gradle local properties
@@ -94,9 +91,9 @@ jobs:
         if: (github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
         env:
           MEW_DEBUG_KEYSTORE_FILE: ${{ runner.temp }}/mew-debug/mew-debug.keystore
-          MEW_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.MEW_DEBUG_KEYSTORE_PASSWORD }}
-          MEW_DEBUG_KEY_ALIAS: ${{ secrets.MEW_DEBUG_KEY_ALIAS }}
-          MEW_DEBUG_KEY_PASSWORD: ${{ secrets.MEW_DEBUG_KEY_PASSWORD }}
+          MEW_DEBUG_KEYSTORE_PASSWORD: ${{ 'android' }}
+          MEW_DEBUG_KEY_ALIAS: ${{ 'mewdebug' }}
+          MEW_DEBUG_KEY_PASSWORD: ${{ 'android' }}
         run: ./gradlew :androidApp:assembleFullDebug -Pnuvio.android.distribution=full --stacktrace
 
       - name: Verify Mew package ID
@@ -115,8 +112,8 @@ jobs:
         if: (github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
         env:
           MEW_DEBUG_KEYSTORE_FILE: ${{ runner.temp }}/mew-debug/mew-debug.keystore
-          MEW_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.MEW_DEBUG_KEYSTORE_PASSWORD }}
-          MEW_DEBUG_KEY_ALIAS: ${{ secrets.MEW_DEBUG_KEY_ALIAS }}
+          MEW_DEBUG_KEYSTORE_PASSWORD: ${{ 'android' }}
+          MEW_DEBUG_KEY_ALIAS: ${{ 'mewdebug' }}
         run: |
           set -euo pipefail
           APK="$(find androidApp/build/outputs/apk/full/debug -name '*.apk' -print -quit)"
