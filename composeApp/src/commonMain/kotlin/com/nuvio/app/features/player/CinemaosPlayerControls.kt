@@ -79,6 +79,16 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun CinemaosPlayerControls(
     title: String,
+    streamTitle: String = "",
+    providerName: String = "",
+    qualityLabel: String? = null,
+    onQualityClick: (() -> Unit)? = null,
+    selectedAudioLanguage: String? = null,
+    selectedSubtitleLanguage: String? = null,
+    showClockEndTime: Boolean = false,
+    showDeviceStatusOverlay: Boolean = false,
+    randomNextEpisodeMode: Boolean = false,
+    onRandomNextEpisodeModeToggle: (() -> Unit)? = null,
     seasonNumber: Int?,
     episodeNumber: Int?,
     episodeTitle: String?,
@@ -209,6 +219,39 @@ internal fun CinemaosPlayerControls(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
+                            }
+                            if (providerName.isNotBlank() || streamTitle.isNotBlank() || !qualityLabel.isNullOrBlank()) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    val sourceText = listOf(providerName, streamTitle.takeIf { it.isNotBlank() && it != title })
+                                        .filter { it.isNotBlank() }
+                                        .distinct()
+                                        .joinToString(" · ")
+                                    if (sourceText.isNotBlank()) {
+                                        Text(
+                                            text = sourceText,
+                                            style = typeScale.bodyMd.copy(fontSize = 11.sp),
+                                            color = foreground.copy(alpha = 0.78f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    if (!qualityLabel.isNullOrBlank()) {
+                                        Text(
+                                            text = qualityLabel,
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(Color.White.copy(alpha = 0.16f))
+                                                .clickable(enabled = onQualityClick != null) { onQualityClick?.invoke() }
+                                                .padding(horizontal = 7.dp, vertical = 3.dp),
+                                            style = typeScale.bodyMd.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                                            color = foreground,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -458,12 +501,14 @@ internal fun CinemaosPlayerControls(
                                     description = stringResource(Res.string.compose_player_audio),
                                     onClick = { onInteraction(); onAudioClick() },
                                     icon = Icons.Rounded.GraphicEq,
+                                    flag = languageFlag(selectedAudioLanguage),
                                     tint = foreground,
                                 )
                                 PlayerAction(
                                     description = stringResource(Res.string.compose_player_subtitles),
                                     onClick = { onInteraction(); onSubtitleClick() },
                                     icon = Icons.Rounded.ClosedCaption,
+                                    flag = languageFlag(selectedSubtitleLanguage),
                                     tint = foreground,
                                 )
                                 PlayerAction(
@@ -521,12 +566,19 @@ private fun PlayerAction(
     icon: ImageVector? = null,
     painter: Painter? = null,
     iconSize: Dp = 24.dp,
+    flag: String? = null,
     tint: Color = Color.White,
 ) {
-    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
-        when {
-            painter != null -> Icon(painter = painter, contentDescription = description, tint = tint, modifier = Modifier.size(iconSize))
-            icon != null -> Icon(imageVector = icon, contentDescription = description, tint = tint, modifier = Modifier.size(iconSize))
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (flag != null) Text(text = flag, fontSize = 13.sp, maxLines = 1)
+            when {
+                painter != null -> Icon(painter = painter, contentDescription = description, tint = tint, modifier = Modifier.size(iconSize))
+                icon != null -> Icon(imageVector = icon, contentDescription = description, tint = tint, modifier = Modifier.size(iconSize))
+            }
         }
     }
 }
@@ -562,5 +614,29 @@ private fun PlayerLivePill(modifier: Modifier = Modifier) {
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
         Text("LIVE", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    }
+}
+
+
+private fun languageFlag(language: String?): String? {
+    val value = language?.trim()?.lowercase().orEmpty()
+    if (value.isBlank() || value == "und" || value == "unknown") return null
+    val normalized = value.replace('_', '-')
+    return when {
+        normalized.contains("hindi") || normalized.contains("hin") ||
+            normalized == "hi" || normalized.startsWith("hi-") -> "🇮🇳"
+        normalized.contains("english") || normalized.contains("eng") ||
+            normalized == "en" || normalized.startsWith("en-") ->
+            if (normalized.contains("en-us") || normalized.contains("english us")) "🇺🇸" else "🇬🇧"
+        normalized.contains("japanese") || normalized == "ja" || normalized.startsWith("ja-") -> "🇯🇵"
+        normalized.contains("korean") || normalized == "ko" || normalized.startsWith("ko-") -> "🇰🇷"
+        normalized.contains("chinese") || normalized == "zh" || normalized.startsWith("zh-") -> "🇨🇳"
+        normalized.contains("french") || normalized == "fr" || normalized.startsWith("fr-") -> "🇫🇷"
+        normalized.contains("german") || normalized == "de" || normalized.startsWith("de-") -> "🇩🇪"
+        normalized.contains("spanish") || normalized == "es" || normalized.startsWith("es-") -> "🇪🇸"
+        normalized.contains("portuguese") || normalized == "pt" || normalized.startsWith("pt-") -> "🇵🇹"
+        normalized.contains("arabic") || normalized == "ar" || normalized.startsWith("ar-") -> "🇸🇦"
+        normalized.contains("russian") || normalized == "ru" || normalized.startsWith("ru-") -> "🇷🇺"
+        else -> null
     }
 }
