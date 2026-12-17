@@ -132,6 +132,7 @@ internal fun PlayerControlsShell(
     releaseInfo: String? = null,
     badges: List<StreamBadge> = emptyList(),
     hideDetails: Boolean = false,
+    isLive: Boolean = false,
     onNextEpisodeClick: (() -> Unit)? = null,
     onInteraction: () -> Unit = {},
     showPlaybackControls: Boolean = true,
@@ -245,6 +246,54 @@ internal fun PlayerControlsShell(
         )
         return
     }
+    // CinemaOS V3 is the primary phone player. Mew's playback controller and callbacks
+    // remain the source of truth; only the presentation layer is replaced.
+    CinemaosPlayerControls(
+        title = title,
+        seasonNumber = seasonNumber,
+        episodeNumber = episodeNumber,
+        episodeTitle = episodeTitle,
+        playbackSnapshot = playbackSnapshot,
+        displayedPositionMs = displayedPositionMs,
+        metrics = metrics,
+        resizeMode = resizeMode,
+        isLocked = isLocked,
+        chapters = chapters,
+        isLive = isLive,
+        showPlaybackControls = showPlaybackControls,
+        horizontalSafePadding = horizontalSafePadding,
+        onInteraction = onInteraction,
+        onBack = onBack,
+        onLockToggle = onLockToggle,
+        onPartyClick = onPartyClick,
+        partyActive = partyActive,
+        onSwitchEngineClick = onSwitchEngineClick,
+        onNextEpisodeClick = onNextEpisodeClick,
+        onTogglePlayback = onTogglePlayback,
+        onSeekBack = onSeekBack,
+        onSeekForward = onSeekForward,
+        onScrubChange = onScrubChange,
+        onScrubFinished = onScrubFinished,
+        onSubtitleClick = { onSubtitleClick?.invoke() },
+        onAudioClick = { onAudioClick?.invoke() },
+        onSourcesClick = onSourcesClick,
+        onQualityClick = onQualityClick,
+        qualityLabel = qualityLabel,
+        onEpisodesClick = onEpisodesClick,
+        onChaptersClick = onChaptersClick,
+        onSpeedClick = { onSpeedClick?.invoke() },
+        onResizeModeClick = onResizeModeClick,
+        onVideoSettingsClick = onVideoSettingsClick,
+        onOpenInExternalPlayer = onOpenInExternalPlayer,
+        onSubmitIntroClick = onSubmitIntroClick,
+        onStreamInfoClick = onStreamInfoClick,
+        gestureController = gestureController,
+        parentalWarnings = parentalWarnings,
+        showParentalGuide = showParentalGuide,
+        onParentalGuideAnimationComplete = onParentalGuideAnimationComplete,
+        modifier = modifier,
+    )
+    return
     val density = LocalDensity.current
     var timelineHeight by remember { mutableStateOf(0.dp) }
     val glassActive = isAmbientLiquidGlassActive()
