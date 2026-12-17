@@ -1,6 +1,8 @@
 package com.nuvio.app.features.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.AspectRatio
@@ -361,7 +364,7 @@ internal fun CinemaosPlayerControls(
                             ),
                         )
                     } else {
-                        PlayerChapterTitle(chapters = chapters, positionMs = displayedPositionMs)
+                        PlayerChapterLabel(chapters = chapters, positionMs = displayedPositionMs, metrics = metrics, onClick = onChaptersClick?.let { action -> { onInteraction(); action() } })
                         PlayerTimeline(
                             snapshot = playbackSnapshot,
                             displayedPositionMs = displayedPositionMs,
@@ -463,6 +466,12 @@ internal fun CinemaosPlayerControls(
                                     tint = foreground,
                                 )
                                 PlayerAction(
+                                    description = stringResource(Res.string.compose_settings_page_playback),
+                                    onClick = { onInteraction(); onSpeedClick() },
+                                    icon = Icons.Rounded.Speed,
+                                    tint = foreground,
+                                )
+                                PlayerAction(
                                     description = stringResource(resizeMode.labelRes),
                                     onClick = { onInteraction(); onResizeModeClick() },
                                     icon = Icons.Rounded.AspectRatio,
@@ -500,5 +509,57 @@ private fun CinemaosCenterButton(
         } else if (icon != null) {
             Icon(icon, description, tint = tint, modifier = Modifier.size(iconSize))
         }
+    }
+}
+
+
+@Composable
+private fun PlayerAction(
+    description: String,
+    onClick: () -> Unit,
+    icon: ImageVector? = null,
+    painter: Painter? = null,
+    iconSize: Dp = 24.dp,
+    tint: Color = Color.White,
+) {
+    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
+        when {
+            painter != null -> Icon(painter = painter, contentDescription = description, tint = tint, modifier = Modifier.size(iconSize))
+            icon != null -> Icon(imageVector = icon, contentDescription = description, tint = tint, modifier = Modifier.size(iconSize))
+        }
+    }
+}
+
+@Composable
+private fun CinemaosEpisodesPill(
+    label: String,
+    onClick: () -> Unit,
+    tint: Color,
+    showLabel: Boolean,
+    labelStyle: androidx.compose.ui.text.TextStyle,
+) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(Color.White.copy(alpha = 0.12f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.SkipNext, contentDescription = label, tint = tint, modifier = Modifier.size(20.dp))
+        if (showLabel) Text(label, style = labelStyle, color = tint, maxLines = 1)
+    }
+}
+
+@Composable
+private fun PlayerLivePill(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color(0xFFE53935))
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+    ) {
+        Text("LIVE", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
