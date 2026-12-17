@@ -604,6 +604,20 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             resizeMode = resizeMode,
             isLocked = playerControlsLocked,
             isLive = isLiveTvPlayback,
+            selectedAudioLanguage = (
+                serverAudioTracks.firstOrNull { it.isSelected }
+                    ?: audioTracks.firstOrNull { it.index == selectedAudioIndex }
+                    ?: audioTracks.firstOrNull { it.isSelected }
+            )?.let { track -> track.language?.takeIf { it.isNotBlank() && it != "und" } ?: track.label },
+            selectedSubtitleLanguage = if (useCustomSubtitles) {
+                selectedAddonSubtitle?.language
+            } else {
+                (
+                    serverSubtitleTracks.firstOrNull { it.isSelected }
+                        ?: subtitleTracks.firstOrNull { it.index == selectedSubtitleIndex }
+                        ?: subtitleTracks.firstOrNull { it.isSelected }
+                )?.let { track -> track.language?.takeIf { it.isNotBlank() && it != "und" } ?: track.label }
+            },
             useLegacyLayout = false, // Use the compact CinemaOS-style toolbar and bottom control layout
             showRemainingTime = showRemainingTime,
             onRuntimeClick = { showRemainingTime = !showRemainingTime },
