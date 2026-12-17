@@ -603,6 +603,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             metrics = metrics,
             resizeMode = resizeMode,
             isLocked = playerControlsLocked,
+            isLive = isLiveTvPlayback,
             useLegacyLayout = false, // Use the compact CinemaOS-style toolbar and bottom control layout
             showRemainingTime = showRemainingTime,
             onRuntimeClick = { showRemainingTime = !showRemainingTime },
