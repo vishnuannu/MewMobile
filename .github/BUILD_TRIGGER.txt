@@ -1,0 +1,1 @@
+Temporary CI trigger for Android debug APK validation. This file can be removed after the build.
