@@ -41,6 +41,8 @@ import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -121,6 +123,9 @@ internal fun CinemaosPlayerControls(
     onEpisodesClick: (() -> Unit)?,
     onChaptersClick: (() -> Unit)?,
     onSpeedClick: () -> Unit,
+    speedPickerVisible: Boolean = false,
+    onSpeedSelected: (Float) -> Unit = {},
+    onSpeedPickerDismiss: () -> Unit = {},
     onResizeModeClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)?,
     onOpenInExternalPlayer: (() -> Unit)?,
@@ -535,6 +540,46 @@ internal fun CinemaosPlayerControls(
             }
         }
 
+        if (speedPickerVisible) {
+            val playbackSpeeds = listOf(0.50f, 0.75f, 0.85f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f)
+            AlertDialog(
+                onDismissRequest = onSpeedPickerDismiss,
+                title = { Text("Playback speed", color = Color.White) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        playbackSpeeds.chunked(2).forEach { speedRow ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                speedRow.forEach { speed ->
+                                    val selected = kotlin.math.abs(playbackSnapshot.playbackSpeed - speed) < 0.01f
+                                    TextButton(
+                                        onClick = { onSpeedSelected(speed) },
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(
+                                            text = (if (selected) "✓ " else "") + String.format(java.util.Locale.US, "%.2fx", speed),
+                                            color = if (selected) Color(0xFFB388FF) else Color.White,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = onSpeedPickerDismiss) {
+                        Text("Close", color = Color.White)
+                    }
+                },
+                containerColor = Color(0xFF202124),
+                titleContentColor = Color.White,
+                textContentColor = Color.White,
+            )
+        }
     }
 }
 
