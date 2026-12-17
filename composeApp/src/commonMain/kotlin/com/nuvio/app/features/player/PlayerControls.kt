@@ -246,18 +246,6 @@ internal fun PlayerControlsShell(
         )
         return
     }
-    // Keep Mew's live clock/end-time and device-status overlays above the CinemaOS controls.
-    MewPlayerControlsOverlays(
-        showPlaybackControls = showPlaybackControls,
-        showParentalGuide = showParentalGuide,
-        isLocked = isLocked,
-        showDeviceStatusOverlay = showDeviceStatusOverlay,
-        showClockEndTime = showClockEndTime,
-        randomNextEpisodeMode = randomNextEpisodeMode,
-        onRandomNextEpisodeModeToggle = onRandomNextEpisodeModeToggle,
-        playbackSnapshot = playbackSnapshot,
-        metrics = metrics,
-    )
     // CinemaOS V3 is the primary phone player. Mew's playback controller and callbacks
     // remain the source of truth; only the presentation layer is replaced.
     CinemaosPlayerControls(
