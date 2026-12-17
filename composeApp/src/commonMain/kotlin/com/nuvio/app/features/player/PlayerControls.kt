@@ -289,8 +289,6 @@ internal fun PlayerControlsShell(
         onSubtitleClick = { onSubtitleClick?.invoke() },
         onAudioClick = { onAudioClick?.invoke() },
         onSourcesClick = onSourcesClick,
-        onQualityClick = onQualityClick,
-        qualityLabel = qualityLabel,
         onEpisodesClick = onEpisodesClick,
         onChaptersClick = onChaptersClick,
         onSpeedClick = { onSpeedClick?.invoke() },
