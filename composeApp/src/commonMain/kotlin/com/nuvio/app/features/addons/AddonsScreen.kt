@@ -98,6 +98,19 @@ internal fun AddonsSettingsPageContent(
     var addonPendingDeletionUrl by rememberSaveable { mutableStateOf<String?>(null) }
     val enterAddonUrlMessage = stringResource(Res.string.addons_error_enter_url)
     val usePersonalMediaCopy = AppFeaturePolicy.personalMediaAddonCopyEnabled
+    val installRecommendedAddon: (String) -> Unit = { manifestUrl ->
+        installModalState = AddonInstallModalState.Checking
+        coroutineScope.launch {
+            installModalState = when (val result = AddonRepository.addAddon(manifestUrl)) {
+                is AddAddonResult.Success -> AddonInstallModalState.Success(result.manifest.name)
+                is AddAddonResult.TrackingConsentRequired -> {
+                    AddonRepository.requestTrackingConsent(result.manifest)
+                    null
+                }
+                is AddAddonResult.Error -> AddonInstallModalState.Error(result.message)
+            }
+        }
+    }
 
     val overview = remember(uiState.addons) { uiState.addons.toOverview() }
 
@@ -107,6 +120,19 @@ internal fun AddonsSettingsPageContent(
     ) {
         SectionHeader(stringResource(Res.string.addons_section_overview))
         OverviewCard(overview = overview)
+
+        SectionHeader("Streaming Provider Catalogs")
+        RecommendedCatalogsCard(
+            onInstallCatalogs = {
+                installRecommendedAddon(NETFLIX_CATALOG_PACK_MANIFEST)
+            },
+            onInstallMetadata = {
+                installRecommendedAddon(CINEMETA_MANIFEST)
+            },
+            onConfigureCatalogs = {
+                runCatching { uriHandler.openUri(NETFLIX_CATALOG_CONFIGURE_URL) }
+            },
+        )
 
         SectionHeader(stringResource(Res.string.addons_section_add_addon))
         AddAddonCard(
@@ -271,6 +297,50 @@ internal fun AddonsSettingsPageContent(
                     installModalState = null
                 }
             },
+        )
+    }
+}
+
+private const val NETFLIX_CATALOG_CONFIGURE_URL =
+    "https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club/configure"
+private const val NETFLIX_CATALOG_PACK_MANIFEST =
+    "https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club/bmZ4LGRucCxhbXAsYXRwLGhibSx6ZWUsY3J1LGpocyx2aWssaXFpLHBtcDo6OjE3OTc1MTQ5ODQ0MjU6MDowOg%3D%3D/manifest.json"
+private const val CINEMETA_MANIFEST = "https://v3-cinemeta.strem.io/manifest.json"
+
+@Composable
+private fun RecommendedCatalogsCard(
+    onInstallCatalogs: () -> Unit,
+    onInstallMetadata: () -> Unit,
+    onConfigureCatalogs: () -> Unit,
+) {
+    NuvioSurfaceCard {
+        Text(
+            text = "International + Asian streaming catalogs",
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = "Add catalog rows for services such as Netflix, Disney+, Prime Video, Viki and iQIYI. Catalog availability depends on the selected country and the catalog provider.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        NuvioPrimaryButton(
+            text = "Install International + Asian Catalogs",
+            onClick = onInstallCatalogs,
+        )
+        NuvioPrimaryButton(
+            text = "Install Metadata Support (Cinemeta)",
+            onClick = onInstallMetadata,
+        )
+        Text(
+            text = "After installation, use Configure on the catalog add-on to adjust providers and country.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        NuvioPrimaryButton(
+            text = "Configure provider selection",
+            onClick = onConfigureCatalogs,
         )
     }
 }
@@ -683,6 +753,10 @@ private fun manifestSummary(manifest: AddonManifest): String {
 
 private fun String.toConfigureUrl(): String {
     val base = substringBefore("?").trimEnd('/')
+    val host = base.substringAfter("://", base).substringBefore("/")
+    if (host == "7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club") {
+        return NETFLIX_CATALOG_CONFIGURE_URL
+    }
     return if (base.endsWith("/manifest.json")) {
         base.removeSuffix("/manifest.json") + "/configure"
     } else {
