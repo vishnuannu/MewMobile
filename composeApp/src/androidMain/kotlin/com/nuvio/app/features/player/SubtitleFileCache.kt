@@ -112,6 +112,17 @@ object SubtitleFileCache {
             }
         }
 
+    /** Writes translated SRT into the app cache and returns a FileProvider URI. */
+    suspend fun cacheTranslatedSubtitle(contents: String): String? = withContext(Dispatchers.IO) {
+        val context = appContext ?: return@withContext null
+        val dir = cacheDir ?: return@withContext null
+        runCatching {
+            val file = File(dir, "translated-hindi.srt")
+            file.writeText(contents, Charsets.UTF_8)
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file).toString()
+        }.getOrNull()
+    }
+
     /**
      * Removes all cached subtitle files.
      */

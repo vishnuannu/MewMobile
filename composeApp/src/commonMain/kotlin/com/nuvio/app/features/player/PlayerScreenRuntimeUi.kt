@@ -437,6 +437,13 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 p2pRebufferProgress = p2pRebufferProgress,
                 folded = fold != null,
             )
+            if (controlsVisible && !playerControlsLocked) {
+                PlayerDigitalClockOverlay(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 16.dp, end = horizontalSafePadding),
+                )
+            }
             SubtitleSyncByEarCard(
                 visible = showSubtitleSyncByEar,
                 subtitleDelayMs = subtitleDelayMs,
@@ -596,7 +603,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             metrics = metrics,
             resizeMode = resizeMode,
             isLocked = playerControlsLocked,
-            useLegacyLayout = playerSettingsUiState.useLegacyPlayerLayout,
+            useLegacyLayout = true, // Mew CinemaOS-style player layout is the default
             showRemainingTime = showRemainingTime,
             onRuntimeClick = { showRemainingTime = !showRemainingTime },
             releaseInfo = metaUiState.meta?.takeIf { it.id == parentMetaId }?.releaseInfo,
@@ -617,8 +624,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
                 { randomNextEpisodeMode = !randomNextEpisodeMode }
             } else null,
             showDeviceStatusOverlay = showQuietDeviceStatusOverlay,
-            showClockEndTime = playerSettingsUiState.playerClockEndTimeEnabled &&
-                !isLiveTvPlayback,
+            showClockEndTime = !isLiveTvPlayback, // Always show the CinemaOS-style clock and finish time
             onSubtitleSyncClick = if (
                 !isLiveTvPlayback &&
                 playerSettingsUiState.subtitleSyncMenuEnabled
@@ -1226,6 +1232,9 @@ private fun PlayerScreenRuntime.RenderPlayerModals() {
             if (hasBurnedInServerSubtitle) clearServerSubtitleTrack()
         },
         onFetchAddonSubtitles = { fetchAddonSubtitlesForActiveItem() },
+        isTranslatingToHindi = isHindiSubtitleTranslationLoading,
+        translationError = hindiSubtitleTranslationError,
+        onTranslateToHindi = { translateSelectedSubtitleToHindi() },
         onSubtitleStyleChanged = PlayerSettingsRepository::updateSubtitleStyle,
         onSubtitleDelayChanged = { delayMs -> setSubtitleDelay(delayMs) },
         onSubtitleDelayReset = { setSubtitleDelay(0) },

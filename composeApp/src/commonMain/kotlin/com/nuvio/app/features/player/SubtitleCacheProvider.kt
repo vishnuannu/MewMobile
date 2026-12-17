@@ -18,4 +18,7 @@ expect object SubtitleCacheProvider {
      * On platforms where caching is not needed, returns the input list unchanged.
      */
     suspend fun cacheForExternalPlayer(subtitles: List<SubtitleInput>): List<SubtitleInput>?
+
+    /** Saves translated subtitle text locally and returns a player-readable URI. */
+    suspend fun cacheTranslatedSubtitle(contents: String): String?
 }

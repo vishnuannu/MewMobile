@@ -81,6 +81,9 @@ internal fun EnhancedSubtitleModal(
     onBuiltInTrackSelected: (Int) -> Unit,
     onAddonSubtitleSelected: (AddonSubtitle) -> Unit,
     onFetchAddonSubtitles: () -> Unit,
+    isTranslatingToHindi: Boolean,
+    translationError: String?,
+    onTranslateToHindi: () -> Unit,
     onStyleChanged: ((SubtitleStyleState) -> SubtitleStyleState) -> Unit,
     onSubtitleDelayChanged: (Int) -> Unit,
     onSubtitleDelayReset: () -> Unit,
@@ -150,18 +153,36 @@ internal fun EnhancedSubtitleModal(
                                 .padding(contentPadding),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(
-                                text = stringResource(
-                                    if (syncOnly) {
-                                        Res.string.compose_player_sync_short
-                                    } else {
-                                        Res.string.compose_player_subtitles
-                                    },
-                                ),
-                                color = colorScheme.onSurface,
-                                fontSize = titleSize,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(
+                                        if (syncOnly) Res.string.compose_player_sync_short
+                                        else Res.string.compose_player_subtitles,
+                                    ),
+                                    color = colorScheme.onSurface,
+                                    fontSize = titleSize,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                if (!syncOnly && selectedAddonSubtitle != null) {
+                                    Text(
+                                        text = if (isTranslatingToHindi) "Translating to Hindi…" else "Translate to Hindi",
+                                        color = colorScheme.primary,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier
+                                            .padding(top = 8.dp)
+                                            .clickable(enabled = !isTranslatingToHindi, onClick = onTranslateToHindi),
+                                    )
+                                    translationError?.let { message ->
+                                        Text(
+                                            text = message,
+                                            color = colorScheme.error,
+                                            fontSize = 11.sp,
+                                            modifier = Modifier.padding(top = 4.dp),
+                                        )
+                                    }
+                                }
+                            }
                         }
 
                         if (!syncOnly) {

@@ -45,8 +45,8 @@ internal fun PlayerClockEndTimeOverlay(playbackSnapshot: PlayerPlaybackSnapshot,
             .background(Color.Black.copy(alpha = 0.58f), shape)
             .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
             .padding(
-                horizontal = if (useTvLayout) 22.dp else 14.dp,
-                vertical = if (useTvLayout) 18.dp else 12.dp,
+                horizontal = if (useTvLayout) 22.dp else 18.dp,
+                vertical = if (useTvLayout) 18.dp else 14.dp,
             ),
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(if (useTvLayout) 6.dp else 3.dp),
@@ -55,12 +55,12 @@ internal fun PlayerClockEndTimeOverlay(playbackSnapshot: PlayerPlaybackSnapshot,
             clock.currentTime,
             color = Color.White,
             fontWeight = FontWeight.Bold,
-            fontSize = if (useTvLayout) 44.sp else 18.sp,
+            fontSize = if (useTvLayout) 48.sp else 40.sp,
         )
         Text(
             text = stringResource(Res.string.player_clock_ends_at, clock.endTime),
             color = Color.White.copy(alpha = 0.9f),
-            fontSize = if (useTvLayout) 26.sp else 11.sp,
+            fontSize = if (useTvLayout) 28.sp else 22.sp,
         )
     }
 }

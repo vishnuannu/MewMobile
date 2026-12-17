@@ -60,6 +60,43 @@ private fun PlayerScreenRuntime.persistComputedVideoHash(enriched: SubtitleReque
     StreamLinkCacheRepository.updateVideoHash(cacheKey, enriched.videoHash, enriched.videoSize)
 }
 
+internal fun PlayerScreenRuntime.translateSelectedSubtitleToHindi() {
+    val subtitle = selectedAddonSubtitle ?: run {
+        hindiSubtitleTranslationError = "Select an add-on subtitle first."
+        return
+    }
+    if (isHindiSubtitleTranslationLoading) return
+    if (isNetworkOffline()) {
+        hindiSubtitleTranslationError = "Internet connection is required for Hindi translation."
+        return
+    }
+
+    scope.launch {
+        isHindiSubtitleTranslationLoading = true
+        hindiSubtitleTranslationError = null
+        try {
+            val original = httpGetTextWithHeaders(
+                url = subtitle.url,
+                headers = sanitizePlaybackHeaders(activeSourceHeaders),
+            )
+            val translated = HindiSubtitleTranslation.translateSrtToHindi(original)
+            val localUri = SubtitleCacheProvider.cacheTranslatedSubtitle(translated)
+                ?: error("Could not save the translated subtitle on this device.")
+            val controller = playerController ?: error("Player is not ready to load subtitles.")
+            controller.setSubtitleUri(localUri)
+            selectedSubtitleIndex = -1
+            useCustomSubtitles = true
+            isUserExplicitSubtitleSelection = true
+            preferredSubtitleSelectionApplied = true
+            hindiSubtitleTranslationError = null
+        } catch (error: Exception) {
+            hindiSubtitleTranslationError = error.message ?: "Hindi translation failed."
+        } finally {
+            isHindiSubtitleTranslationLoading = false
+        }
+    }
+}
+
 internal fun PlayerScreenRuntime.setSubtitleDelay(delayMs: Int) {
     (playerController as? AutoSyncPlayerController)?.cancelForManualSubtitleDelay() // AutoSync hook
     val clamped = delayMs.coerceIn(SUBTITLE_DELAY_MIN_MS, SUBTITLE_DELAY_MAX_MS)
