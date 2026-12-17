@@ -24,6 +24,7 @@ on:
 jobs:
   android-full-debug:
     # Run tests and Android compilation on every push/PR. APK packaging remains separately gated below.
+# CinemaOS V3 language flags, stream metadata, and end-time overlay validation.
 # Player integration validation build.
     runs-on: ubuntu-latest
     timeout-minutes: 30
