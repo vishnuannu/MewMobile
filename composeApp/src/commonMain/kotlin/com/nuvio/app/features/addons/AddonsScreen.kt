@@ -133,9 +133,10 @@ internal fun AddonsSettingsPageContent(
                     else AddonRepository.addAddon(NETFLIX_CATALOG_PACK_MANIFEST)
 
                     val metadataAlreadyAvailable = uiState.addons.any { addon ->
-                        addon.enabled &&
-                            addon.manifest?.supportsResource("meta", "movie", "tt0111161") == true &&
-                            addon.manifest.supportsResource("meta", "series", "tt1474684")
+                        val manifest = addon.manifest
+                        addon.enabled && manifest != null &&
+                            manifest.supportsResource("meta", "movie", "tt0111161") &&
+                            manifest.supportsResource("meta", "series", "tt1474684")
                     }
                     val metadataResult = if (metadataAlreadyAvailable) null
                     else AddonRepository.addAddon(CINEMETA_MANIFEST)
