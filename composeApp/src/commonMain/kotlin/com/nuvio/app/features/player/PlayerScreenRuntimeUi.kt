@@ -437,6 +437,13 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 p2pRebufferProgress = p2pRebufferProgress,
                 folded = fold != null,
             )
+            if (controlsVisible && !playerControlsLocked) {
+                PlayerDigitalClockOverlay(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 16.dp, end = horizontalSafePadding),
+                )
+            }
             SubtitleSyncByEarCard(
                 visible = showSubtitleSyncByEar,
                 subtitleDelayMs = subtitleDelayMs,
