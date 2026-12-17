@@ -603,7 +603,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             metrics = metrics,
             resizeMode = resizeMode,
             isLocked = playerControlsLocked,
-            useLegacyLayout = true, // Mew CinemaOS-style player layout is the default
+            useLegacyLayout = false, // Use the compact CinemaOS-style toolbar and bottom control layout
             showRemainingTime = showRemainingTime,
             onRuntimeClick = { showRemainingTime = !showRemainingTime },
             releaseInfo = metaUiState.meta?.takeIf { it.id == parentMetaId }?.releaseInfo,
