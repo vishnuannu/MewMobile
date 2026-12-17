@@ -1,0 +1,19 @@
+{
+  "name": "AirFlix Compatibility",
+  "version": "0.1.0",
+  "description": "MewMobile plugin-runtime compatibility adapter. Playback is enabled only for explicitly authorized direct sources.",
+  "author": "MewMobile Community",
+  "scrapers": [
+    {
+      "id": "airflix-compat",
+      "name": "AirFlix (Compatibility Test)",
+      "description": "Checks AirFlix adapter loading in MewMobile. No demo or unauthorized streams are returned.",
+      "version": "0.1.0",
+      "filename": "airflix/airflix-compat.js",
+      "supportedTypes": ["movie", "tv"],
+      "enabled": true,
+      "contentLanguage": ["hi", "en", "ko", "zh", "ja"],
+      "formats": ["mp4", "m3u8", "mpd"]
+    }
+  ]
+}
