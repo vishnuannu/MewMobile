@@ -43,7 +43,7 @@ internal object HindiSubtitleTranslation {
 
     private suspend fun translateCue(text: String): String {
         require(text.length <= MAX_CUE_CHARS) {
-            "A subtitle line is too long to translate safely (0 characters)."
+            "A subtitle line is too long to translate safely (${text.length} characters)."
         }
         val responseText = client.get {
             url(ENDPOINT)
