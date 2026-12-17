@@ -118,8 +118,6 @@ internal fun CinemaosPlayerControls(
     onSubtitleClick: () -> Unit,
     onAudioClick: () -> Unit,
     onSourcesClick: (() -> Unit)?,
-    onQualityClick: (() -> Unit)? = null,
-    qualityLabel: String? = null,
     onEpisodesClick: (() -> Unit)?,
     onChaptersClick: (() -> Unit)?,
     onSpeedClick: () -> Unit,
@@ -226,6 +224,7 @@ internal fun CinemaosPlayerControls(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     val sourceText = listOf(providerName, streamTitle.takeIf { it.isNotBlank() && it != title })
+                                        .filterNotNull()
                                         .filter { it.isNotBlank() }
                                         .distinct()
                                         .joinToString(" · ")
