@@ -1,1 +1,1 @@
-Trigger the CinemaOS-style player APK build after layout and clock updates.
+Trigger full debug APK packaging for the current CinemaOS-style player layout revision.
