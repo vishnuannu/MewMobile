@@ -1208,18 +1208,14 @@ fun HomeScreen(
         label = "homeHeroRefreshVisual",
     )
     var activeHomeArtworkUrl by remember { mutableStateOf<String?>(null) }
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+    DynamicArtworkBackground(
+        artworkUrl = activeHomeArtworkUrl,
+        modifier = modifier.fillMaxSize(),
     ) {
-        // Draw the adaptive artwork wash behind the transparent scrolling Home content.
-        // [build-apk] Device validation build for the Home artwork palette integration.
-        DynamicArtworkBackground(
-            artworkUrl = activeHomeArtworkUrl,
+        BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
-        ) {}
-        val viewportHeight = maxHeight
+        ) {
+            val viewportHeight = maxHeight
         val tvLayout = LocalTvLayoutProfile.current.enabled
         val homeSectionPadding = if (tvLayout) 0.dp else homeSectionHorizontalPaddingForWidth(maxWidth.value)
         val continueWatchingLayout = rememberContinueWatchingLayout(
@@ -1615,6 +1611,7 @@ fun HomeScreen(
                 )
             }
         }
+    }
     }
 }
 
