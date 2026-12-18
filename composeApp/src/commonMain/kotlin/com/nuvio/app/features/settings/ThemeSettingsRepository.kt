@@ -60,7 +60,7 @@ object ThemeSettingsRepository {
     private val _liquidGlassAutoHideOnScrollEnabled = MutableStateFlow(false)
     val liquidGlassAutoHideOnScrollEnabled: StateFlow<Boolean> = _liquidGlassAutoHideOnScrollEnabled.asStateFlow()
 
-    private val _dynamicArtworkBackgroundEnabled = MutableStateFlow(false)
+    private val _dynamicArtworkBackgroundEnabled = MutableStateFlow(true)
     val dynamicArtworkBackgroundEnabled: StateFlow<Boolean> = _dynamicArtworkBackgroundEnabled.asStateFlow()
 
     private val _showCatalogAccentEnabled = MutableStateFlow(false)
@@ -126,7 +126,7 @@ object ThemeSettingsRepository {
         _liquidGlassNativeTabBarEnabled.value = false
         _liquidGlassAutoHideOnScrollEnabled.value = false
         _tabBarBehavior.value = NuvioTabBarBehavior.OFF
-        _dynamicArtworkBackgroundEnabled.value = false
+        _dynamicArtworkBackgroundEnabled.value = true
         _showCatalogAccentEnabled.value = false
         NativeTabBridge.publishAccentColor(DefaultAppTheme.nativeTabAccentHex())
         NativeTabBridge.publishTabBarBehavior(NuvioTabBarBehavior.OFF)
@@ -168,7 +168,7 @@ object ThemeSettingsRepository {
         _tabBarBehavior.value = behavior
         NativeTabBridge.publishTabBarBehavior(behavior)
         _dynamicArtworkBackgroundEnabled.value =
-            ThemeSettingsStorage.loadDynamicArtworkBackgroundEnabled() ?: false
+            ThemeSettingsStorage.loadDynamicArtworkBackgroundEnabled() ?: true
         _showCatalogAccentEnabled.value =
             ThemeSettingsStorage.loadShowCatalogAccentEnabled() ?: false
         val appLanguage = AppLanguage.fromCode(ThemeSettingsStorage.loadSelectedAppLanguage())
