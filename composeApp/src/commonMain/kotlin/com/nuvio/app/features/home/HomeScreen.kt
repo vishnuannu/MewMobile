@@ -1213,6 +1213,7 @@ fun HomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
+        // Draw the adaptive artwork wash behind the transparent scrolling Home content.
         DynamicArtworkBackground(
             artworkUrl = activeHomeArtworkUrl,
             modifier = Modifier.fillMaxSize(),
