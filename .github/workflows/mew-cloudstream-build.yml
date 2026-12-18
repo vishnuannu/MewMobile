@@ -39,7 +39,7 @@ jobs:
           java-version: "17"
 
       - name: Restore stable Mew debug keystore
-        if: (github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
+        if: ((github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))) && secrets.MEW_DEBUG_KEYSTORE_BASE64 != ''
         env:
           MEW_DEBUG_KEYSTORE_BASE64: ${{ secrets.MEW_DEBUG_KEYSTORE_BASE64 }}
           MEW_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.MEW_DEBUG_KEYSTORE_PASSWORD }}
@@ -120,17 +120,19 @@ jobs:
         run: |
           set -euo pipefail
           APK="$(find androidApp/build/outputs/apk/full/debug -name '*.apk' -print -quit)"
-          KEYSTORE_SHA="$(keytool -exportcert -rfc -keystore "$MEW_DEBUG_KEYSTORE_FILE" -storepass "$MEW_DEBUG_KEYSTORE_PASSWORD" -alias "$MEW_DEBUG_KEY_ALIAS" | openssl x509 -outform DER | sha256sum | awk '{print $1}' | tr '[:lower:]' '[:upper:]')"
           APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
           APKSIGNER_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)"
-          printf '%s\n' "$APKSIGNER_OUTPUT"
-          APK_SHA="$(printf '%s\n' "$APKSIGNER_OUTPUT" | sed -n 's/.*SHA-256 digest: //p' | head -n1 | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
-          echo "Keystore certificate SHA-256: $KEYSTORE_SHA"
-          echo "APK signer certificate SHA-256: $APK_SHA"
-          test -n "$KEYSTORE_SHA"
-          test -n "$APK_SHA"
-          test "$KEYSTORE_SHA" = "$APK_SHA"
-          echo "Debug APK certificate SHA-256: $APK_SHA"
+          printf '%s\\n' "$APKSIGNER_OUTPUT"
+          if [[ -f "$MEW_DEBUG_KEYSTORE_FILE" && -n "$MEW_DEBUG_KEYSTORE_PASSWORD" && -n "$MEW_DEBUG_KEY_ALIAS" ]]; then
+            KEYSTORE_SHA="$(keytool -exportcert -rfc -keystore "$MEW_DEBUG_KEYSTORE_FILE" -storepass "$MEW_DEBUG_KEYSTORE_PASSWORD" -alias "$MEW_DEBUG_KEY_ALIAS" | openssl x509 -outform DER | sha256sum | awk '{print $1}' | tr '[:lower:]' '[:upper:]')"
+            APK_SHA="$(printf '%s\\n' "$APKSIGNER_OUTPUT" | sed -n 's/.*SHA-256 digest: //p' | head -n1 | tr -d ':[:space:]' | tr '[:lower:]' '[:upper:]')"
+            test -n "$KEYSTORE_SHA"
+            test -n "$APK_SHA"
+            test "$KEYSTORE_SHA" = "$APK_SHA"
+            echo "Stable debug APK certificate SHA-256: $APK_SHA"
+          else
+            echo "No stable debug keystore configured; verified APK with the runner's standard Android debug signer."
+          fi
       - name: Upload APK
         if: (github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
         uses: actions/upload-artifact@v4
