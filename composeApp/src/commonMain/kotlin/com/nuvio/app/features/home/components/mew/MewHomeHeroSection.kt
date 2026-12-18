@@ -1978,7 +1978,8 @@ private fun PosterArtHeroPage(
         else -> 22.dp
     }
     val contentBottomPadding = actionRailBottomPadding + actionRailHeight + actionRailClearance
-    val themedBackground = MaterialTheme.colorScheme.background
+    val themedBackground = LocalDynamicArtworkBackgroundColor.current?.value
+        ?: MaterialTheme.colorScheme.background
 
     Box(
         modifier = Modifier
