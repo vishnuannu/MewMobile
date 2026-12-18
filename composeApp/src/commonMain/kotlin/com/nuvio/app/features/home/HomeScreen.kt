@@ -1207,11 +1207,16 @@ fun HomeScreen(
         animationSpec = tween(durationMillis = 150),
         label = "homeHeroRefreshVisual",
     )
+    var activeHomeArtworkUrl by remember { mutableStateOf<String?>(null) }
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
+        DynamicArtworkBackground(
+            artworkUrl = activeHomeArtworkUrl,
+            modifier = Modifier.fillMaxSize(),
+        ) {}
         val viewportHeight = maxHeight
         val tvLayout = LocalTvLayoutProfile.current.enabled
         val homeSectionPadding = if (tvLayout) 0.dp else homeSectionHorizontalPaddingForWidth(maxWidth.value)
@@ -1336,6 +1341,7 @@ fun HomeScreen(
                                 showImdbRating = homeHeroState.showImdbRating,
                                 showMdbListRatings = homeHeroState.showMdbListRatings,
                                 onItemClick = onPosterClick,
+                                onActiveArtworkChange = { activeHomeArtworkUrl = it },
                             )
 
                             useUpstreamHero -> HomeHeroReservedSpace(
@@ -1380,6 +1386,7 @@ fun HomeScreen(
                                 refreshPullProgress = heroRefreshVisualProgress,
                                 stretchPx = { heroStretchState.stretchPx },
                                 onItemClick = onPosterClick,
+                                onActiveArtworkChange = { activeHomeArtworkUrl = it },
                                 onPlayClick = onPosterClick,
                                 onSaveClick = { item ->
                                     coroutineScope.launch {
