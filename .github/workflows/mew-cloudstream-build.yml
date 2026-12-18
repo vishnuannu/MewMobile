@@ -39,7 +39,7 @@ jobs:
           java-version: "17"
 
       - name: Restore stable Mew debug keystore
-        if: ((github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))) && secrets.MEW_DEBUG_KEYSTORE_BASE64 != ''
+        if: ((github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]')))
         env:
           MEW_DEBUG_KEYSTORE_BASE64: ${{ secrets.MEW_DEBUG_KEYSTORE_BASE64 }}
           MEW_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.MEW_DEBUG_KEYSTORE_PASSWORD }}
@@ -47,10 +47,10 @@ jobs:
           MEW_DEBUG_KEY_PASSWORD: ${{ secrets.MEW_DEBUG_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          test -n "$MEW_DEBUG_KEYSTORE_BASE64"
-          test -n "$MEW_DEBUG_KEYSTORE_PASSWORD"
-          test -n "$MEW_DEBUG_KEY_ALIAS"
-          test -n "$MEW_DEBUG_KEY_PASSWORD"
+          if [[ -z "$MEW_DEBUG_KEYSTORE_BASE64" || -z "$MEW_DEBUG_KEYSTORE_PASSWORD" || -z "$MEW_DEBUG_KEY_ALIAS" || -z "$MEW_DEBUG_KEY_PASSWORD" ]]; then
+            echo "Stable debug keystore secrets are not configured; Gradle will use the runner's standard Android debug signer."
+            exit 0
+          fi
           mkdir -p "$RUNNER_TEMP/mew-debug"
           printf '%s' "$MEW_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/mew-debug/mew-debug.keystore"
           chmod 600 "$RUNNER_TEMP/mew-debug/mew-debug.keystore"
