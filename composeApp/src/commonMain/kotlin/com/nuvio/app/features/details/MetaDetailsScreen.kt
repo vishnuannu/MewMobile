@@ -1203,7 +1203,7 @@ fun MetaDetailsScreen(
                     val backdropUrl = meta.background ?: meta.poster
                     var heroBackdropPainter by remember(backdropUrl) { mutableStateOf<Painter?>(null) }
                     // Keep the detail page in sync with the global artwork-driven theme used on Home.
-                    // The explicit per-detail background mode remains respected when the global option is off.
+                    // When the global option is off, preserve the user's explicit per-detail background mode.
                     val dynamicArtworkBackgroundEnabled = rememberDynamicArtworkBackgroundEnabled()
                     val backgroundMode = if (dynamicArtworkBackgroundEnabled) {
                         MetaScreenBackgroundMode.DominantColor
