@@ -1214,6 +1214,7 @@ fun HomeScreen(
             .background(MaterialTheme.colorScheme.background),
     ) {
         // Draw the adaptive artwork wash behind the transparent scrolling Home content.
+        // [build-apk] Device validation build for the Home artwork palette integration.
         DynamicArtworkBackground(
             artworkUrl = activeHomeArtworkUrl,
             modifier = Modifier.fillMaxSize(),
