@@ -89,6 +89,7 @@ import coil3.compose.AsyncImage
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.build.TrailerPlaybackMode
 import com.nuvio.app.core.format.extractReleaseYearForDisplay
+import com.nuvio.app.core.ui.LocalDynamicArtworkBackgroundColor
 import com.nuvio.app.core.ui.rememberActionAccentStyle
 import com.nuvio.app.core.ui.sumiBlossomVine
 import com.nuvio.app.core.ui.LocalTvLayoutProfile
@@ -198,6 +199,7 @@ internal fun MewHomeHeroSection(
     refreshPullProgress: Float = 0f,
     stretchPx: () -> Float = { 0f },
     onItemClick: ((MetaPreview) -> Unit)? = null,
+    onActiveArtworkChange: ((String?) -> Unit)? = null,
     onPlayClick: ((MetaPreview) -> Unit)? = null,
     onSaveClick: ((MetaPreview) -> Unit)? = null,
     onStreamingShowcaseVideoPreviewSoundChange: ((Boolean) -> Unit)? = null,
@@ -346,8 +348,12 @@ internal fun MewHomeHeroSection(
             detailMeta = currentVisibleDetailMeta,
             allowPreviewFallback = true,
         )
+        LaunchedEffect(onActiveArtworkChange, currentArtworkUrl) {
+            onActiveArtworkChange?.invoke(currentArtworkUrl)
+        }
         val heroRefreshProgress = homeHeroRefreshEase(refreshPullProgress)
-        val backgroundColor = MaterialTheme.colorScheme.background
+        val backgroundColor = LocalDynamicArtworkBackgroundColor.current?.value
+            ?: MaterialTheme.colorScheme.background
         val mainOverlayStops = when (effectiveHeroDisplayMode) {
             NuvioHeroDisplayMode.Cinematic -> arrayOf(
                 0f to backgroundColor.copy(alpha = 0.01f),
@@ -988,7 +994,8 @@ private fun StreamingShowcaseHeroPage(
         else -> 13.dp
     }
     val compactControls = !layout.isTablet || landscapeCompact
-    val themedBackground = MaterialTheme.colorScheme.background
+    val themedBackground = LocalDynamicArtworkBackgroundColor.current?.value
+        ?: MaterialTheme.colorScheme.background
 
     Box(
         modifier = Modifier
