@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import com.nuvio.app.core.ui.rememberDynamicArtworkBackgroundEnabled
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.NuvioToastController
 import androidx.compose.material3.MaterialTheme
@@ -1201,7 +1202,14 @@ fun MetaDetailsScreen(
                     val contentMaxWidth = detailTabletContentMaxWidth(maxWidth, isTablet)
                     val backdropUrl = meta.background ?: meta.poster
                     var heroBackdropPainter by remember(backdropUrl) { mutableStateOf<Painter?>(null) }
-                    val backgroundMode = metaScreenSettingsUiState.backgroundMode
+                    // Keep the detail page in sync with the global artwork-driven theme used on Home.
+                    // The explicit per-detail background mode remains respected when the global option is off.
+                    val dynamicArtworkBackgroundEnabled = rememberDynamicArtworkBackgroundEnabled()
+                    val backgroundMode = if (dynamicArtworkBackgroundEnabled) {
+                        MetaScreenBackgroundMode.DominantColor
+                    } else {
+                        metaScreenSettingsUiState.backgroundMode
+                    }
                     val dominantColorEnabled = backgroundMode == MetaScreenBackgroundMode.DominantColor &&
                         deferredMetaWorkAllowed &&
                         !backdropUrl.isNullOrBlank()
