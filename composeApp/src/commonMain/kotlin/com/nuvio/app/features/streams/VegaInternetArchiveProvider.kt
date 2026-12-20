@@ -25,15 +25,16 @@ internal object VegaInternetArchiveProvider {
         if (query.isBlank()) return completion(emptyList(), "Empty search title")
 
         val encoded = query.encodeURLParameter()
+        // Search broadly; item-level license validation below remains enabled.
         val searchUrl =
             "https://archive.org/advancedsearch.php?q=(title:($encoded)+OR+creator:($encoded))" +
-                "+AND+mediatype:movies+AND+(licenseurl:*publicdomain*+OR+licenseurl:*creativecommons.org/licenses/by*+OR+licenseurl:*creativecommons.org/publicdomain/zero*)&fl[]=identifier&fl[]=title&fl[]=year&rows=12&page=1&output=json"
+                "+AND+mediatype:movies&fl[]=identifier&fl[]=title&fl[]=year&rows=50&page=1&output=json"
 
         val searchRoot = json.parseToJsonElement(httpGetText(searchUrl)).jsonObject
         val docs = searchRoot["response"]?.jsonObject?.get("docs")?.jsonArray.orEmpty()
         val streams = mutableListOf<VegaStreamResult>()
 
-        for (doc in docs.take(8)) {
+        for (doc in docs.take(30)) {
             val item = doc.jsonObject
             val identifier = item["identifier"]?.jsonPrimitive?.contentOrNull ?: continue
             val itemTitle = item["title"]?.jsonPrimitive?.contentOrNull ?: query
