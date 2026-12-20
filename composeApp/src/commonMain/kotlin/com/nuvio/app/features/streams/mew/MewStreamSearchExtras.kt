@@ -41,15 +41,17 @@ internal class MewStreamSearchExtras(
     val isCloudStreamRoute: Boolean = false,
     val cloudStreamRegistryRevision: Long = 0L,
     val excludedPluginQualities: Set<String> = emptySet(),
+    val internetArchiveQuery: String? = null,
 ) {
-    val isEmpty: Boolean get() = cloudStreamGroups.isEmpty()
+    val isEmpty: Boolean get() = cloudStreamGroups.isEmpty() && internetArchiveQuery.isNullOrBlank()
 
-    val taskCount: Int get() = cloudStreamGroups.size
+    val taskCount: Int get() = cloudStreamGroups.size + if (internetArchiveQuery.isNullOrBlank()) 0 else 1
 
     /** Added to the upstream request/session keys so a changed CloudStream or quality setup re-searches. */
     val configurationKey: String
         get() = buildList {
             cloudStreamGroups.forEach { add("cloudstream:${it.addonId}") }
+            internetArchiveQuery?.let { add("vega:internet-archive:$it") }
             if (cloudStreamGroups.isNotEmpty()) add("cloudstreamRev:$cloudStreamRegistryRevision")
             cloudStreamRequest?.let { add("cloudTarget:${it.cacheKey}") }
             if (excludedPluginQualities.isNotEmpty()) add("pluginQuality:${excludedPluginQualities.sorted().joinToString(",")}")
@@ -136,6 +138,7 @@ internal fun mewStreamSearchExtras(
         isCloudStreamRoute = route != null,
         cloudStreamRegistryRevision = revision,
         excludedPluginQualities = excludedPluginQualities,
+        internetArchiveQuery = searchTitle?.takeIf { it.isNotBlank() && !it.startsWith("tt", ignoreCase = true) },
     )
 }
 
@@ -144,8 +147,22 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
     extras: MewStreamSearchExtras,
     onCompletion: (StreamLoadCompletion) -> Unit,
 ) {
-    if (extras.cloudStreamGroups.isEmpty()) return
+    if (extras.cloudStreamGroups.isEmpty() && extras.internetArchiveQuery.isNullOrBlank()) return
     val gate = Semaphore(MEW_CLOUDSTREAM_PROVIDER_CONCURRENCY)
+    extras.internetArchiveQuery?.let { title ->
+        launch {
+            val completion = withTimeoutOrNull(30_000L) {
+                runCatchingUnlessCancelled { VegaInternetArchiveProvider.search(title) }
+                    .getOrElse { error ->
+                        mewStreamLog.w(error) { "Vega Internet Archive provider failed" }
+                        VegaStreamAdapter.toPlayerCompletion(emptyList(), "Vega · Internet Archive", "internet-archive")
+                            .copy(error = error.message)
+                    }
+            } ?: VegaStreamAdapter.toPlayerCompletion(emptyList(), "Vega · Internet Archive", "internet-archive")
+                .copy(error = "Vega Internet Archive timed out")
+            onCompletion(completion)
+        }
+    }
     extras.cloudStreamGroups.forEach { providerGroup ->
         launch {
             val group = gate.withPermit {
