@@ -20,15 +20,22 @@ internal object VegaInternetArchiveProvider {
     private const val PROVIDER_NAME = "Vega · Internet Archive"
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun search(title: String): StreamLoadCompletion.PluginScraper {
+    suspend fun search(
+        title: String,
+        mediaType: String? = null,
+        season: Int? = null,
+        episode: Int? = null,
+    ): StreamLoadCompletion.PluginScraper {
         val query = title.trim().take(120)
         if (query.isBlank()) return completion(emptyList(), "Empty search title")
 
         val encoded = query.encodeURLParameter()
-        // Search broadly; item-level license validation below remains enabled.
+        val isSeries = mediaType.equals("series", ignoreCase = true) || mediaType.equals("tv", ignoreCase = true) || (season != null && episode != null)
+        val episodeTerm = if (isSeries && season != null && episode != null) " OR title:(%22${("season $season episode $episode").encodeURLParameter()}%22)" else ""
+        // Search title/creator and episode wording; licensing is still checked per item.
         val searchUrl =
-            "https://archive.org/advancedsearch.php?q=(title:($encoded)+OR+creator:($encoded))" +
-                "+AND+mediatype:movies&fl[]=identifier&fl[]=title&fl[]=year&rows=50&page=1&output=json"
+            "https://archive.org/advancedsearch.php?q=(title:($encoded)+OR+creator:($encoded)$episodeTerm)" +
+                "+AND+mediatype:movies&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&rows=100&page=1&output=json"
 
         val searchRoot = json.parseToJsonElement(httpGetText(searchUrl)).jsonObject
         val docs = searchRoot["response"]?.jsonObject?.get("docs")?.jsonArray.orEmpty()
@@ -38,6 +45,9 @@ internal object VegaInternetArchiveProvider {
             val item = doc.jsonObject
             val identifier = item["identifier"]?.jsonPrimitive?.contentOrNull ?: continue
             val itemTitle = item["title"]?.jsonPrimitive?.contentOrNull ?: query
+            val normalizedItemTitle = itemTitle.lowercase()
+            val trailerTerms = listOf("trailer", "teaser", "promo", "behind the scenes", "clip", "sneak peek", "fan made")
+            if (trailerTerms.any(normalizedItemTitle::contains)) continue
             val metadataText = runCatching {
                 httpGetText("https://archive.org/metadata/${identifier.encodeURLParameter()}")
             }.getOrNull() ?: continue
@@ -73,7 +83,7 @@ internal object VegaInternetArchiveProvider {
                 )
             }
         }
-        return completion(streams)
+        return if (streams.isEmpty()) completion(emptyList(), "No matching full video found for $query") else completion(streams)
     }
 
     private fun completion(
