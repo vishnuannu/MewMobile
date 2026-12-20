@@ -64,7 +64,14 @@ internal class MewStreamSearchExtras(
             streams = emptyList(),
             isLoading = true,
         )
-    }
+    } + if (internetArchiveQuery.isNullOrBlank()) emptyList() else listOf(
+        AddonStreamGroup(
+            addonName = "Vega · Internet Archive",
+            addonId = "vega:internet-archive",
+            streams = emptyList(),
+            isLoading = true,
+        ),
+    )
 
     /**
      * Addon endpoints need an external id. For a CloudStream route use the resolved external id
