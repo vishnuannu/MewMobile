@@ -42,6 +42,9 @@ internal class MewStreamSearchExtras(
     val cloudStreamRegistryRevision: Long = 0L,
     val excludedPluginQualities: Set<String> = emptySet(),
     val internetArchiveQuery: String? = null,
+    val internetArchiveType: String? = null,
+    val internetArchiveSeason: Int? = null,
+    val internetArchiveEpisode: Int? = null,
 ) {
     val isEmpty: Boolean get() = cloudStreamGroups.isEmpty() && internetArchiveQuery.isNullOrBlank()
 
@@ -51,7 +54,7 @@ internal class MewStreamSearchExtras(
     val configurationKey: String
         get() = buildList {
             cloudStreamGroups.forEach { add("cloudstream:${it.addonId}") }
-            internetArchiveQuery?.let { add("vega:internet-archive:$it") }
+            internetArchiveQuery?.let { add("vega:internet-archive:$it:$internetArchiveType:$internetArchiveSeason:$internetArchiveEpisode") }
             if (cloudStreamGroups.isNotEmpty()) add("cloudstreamRev:$cloudStreamRegistryRevision")
             cloudStreamRequest?.let { add("cloudTarget:${it.cacheKey}") }
             if (excludedPluginQualities.isNotEmpty()) add("pluginQuality:${excludedPluginQualities.sorted().joinToString(",")}")
@@ -146,6 +149,9 @@ internal fun mewStreamSearchExtras(
         cloudStreamRegistryRevision = revision,
         excludedPluginQualities = excludedPluginQualities,
         internetArchiveQuery = searchTitle?.takeIf { it.isNotBlank() && !it.startsWith("tt", ignoreCase = true) },
+        internetArchiveType = type,
+        internetArchiveSeason = season,
+        internetArchiveEpisode = episode,
     )
 }
 
@@ -159,7 +165,7 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
     extras.internetArchiveQuery?.let { title ->
         launch {
             val completion = withTimeoutOrNull(30_000L) {
-                runCatchingUnlessCancelled { VegaInternetArchiveProvider.search(title) }
+                runCatchingUnlessCancelled { VegaInternetArchiveProvider.search(title, extras.internetArchiveType, extras.internetArchiveSeason, extras.internetArchiveEpisode) }
                     .getOrElse { error ->
                         mewStreamLog.w(error) { "Vega Internet Archive provider failed" }
                         VegaStreamAdapter.toPlayerCompletion(emptyList(), "Vega · Internet Archive", "internet-archive")
