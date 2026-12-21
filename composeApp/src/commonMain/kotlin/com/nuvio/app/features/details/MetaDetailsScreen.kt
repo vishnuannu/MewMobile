@@ -2601,7 +2601,7 @@ private fun detailTabletContentMaxWidth(maxWidth: Dp, isTablet: Boolean): Dp =
     }
 
 private fun dominantBackdropBlendColor(dominantColor: Color, backgroundColor: Color): Color =
-    backgroundColor.blendTowards(dominantColor, fraction = 0.42f)
+    backgroundColor.blendTowards(dominantColor, fraction = 0.68f)
 
 internal fun detailProductionSectionVisible(
     hasProductionData: Boolean,
